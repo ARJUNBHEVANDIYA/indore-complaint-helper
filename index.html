@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indore Complaint Helper · इंदौर शिकायत सहायक</title>
+<meta name="claude:search" content="Civic complaint helper for Indore. Type a problem in English, Hindi or Hinglish and it finds the right department (waste, water and sewage, streetlights and electricity, roads, construction and encroachment, public health and stray animals), shows call buttons with open or closed status, and lets you share your location. Similar to a municipal helpline directory.">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2b26;--mute:#5d6b65;--line:#d8d2c4;--go:#0a6b57;--go-ink:#fff;--warn:#b25e00;--bad:#b3261e;--ok:#0a6b57;--chip:#ece6d8;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a17;--card:#17251f;--ink:#e8efe9;--mute:#9bb0a6;--line:#2c4137;--go:#3bb596;--go-ink:#06231b;--warn:#f0a040;--bad:#ff8a80;--ok:#3bb596;--chip:#1f3229}}
+:root[data-theme="dark"]{--bg:#101a17;--card:#17251f;--ink:#e8efe9;--mute:#9bb0a6;--line:#2c4137;--go:#3bb596;--go-ink:#06231b;--warn:#f0a040;--bad:#ff8a80;--ok:#3bb596;--chip:#1f3229;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.55rem;line-height:1.2;margin:4px 0 2px}
+h2{font-size:1.1rem;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.sos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border:2px solid var(--bad);border-radius:10px;padding:10px 12px}
+.sos b{color:var(--bad)}
+textarea,input[type=text]{width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:10px}
+textarea:focus,input:focus{outline:3px solid var(--go);outline-offset:1px}
+button,.btn{font:inherit;font-weight:600;border:2px solid var(--go);background:transparent;color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 6px 4px 0}
+button.main,.btn.main{background:var(--go);color:var(--go-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.88rem;font-weight:500;margin:0}
+.chip.on{background:var(--go);color:var(--go-ink);border-color:var(--go)}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.85rem;font-weight:700}
+.open{color:var(--ok);border:1px solid var(--ok)}.closed{color:var(--bad);border:1px solid var(--bad)}.unk{color:var(--warn);border:1px solid var(--warn)}
+.mute{color:var(--mute);font-size:.88rem}
+.msg{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;font-size:.92rem}
+.phone{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.hidden{display:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.thumbs figure{margin:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.thumbs img,.thumbs video{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--chip)}.thumbs .chip{margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Indore Complaint Helper</h1>
+<p class="sub">इंदौर शिकायत सहायक · Write your problem in English, हिंदी or Hinglish.</p>
+
+<div class="sos" role="note"><b>Emergency · आपातकाल</b>
+<a class="btn main" href="tel:112">Call 112</a><a class="btn" href="tel:108">Ambulance 108</a></div>
+
+<section class="card">
+<h2>Your complaint · आपकी शिकायत</h2>
+<label for="t" class="mute">Example: “nal me ganda paani aa raha hai” or “सड़क पर बड़ा गड्ढा है”</label>
+<textarea id="t" rows="3" maxlength="500"></textarea>
+<div class="mute" style="margin-top:10px">Add photos or a short video (optional) · फोटो या वीडियो जोड़ें</div>
+<button type="button" id="b1">Take photo or video</button><button type="button" id="b2">Choose from gallery</button>
+<input id="cam" class="hidden" type="file" accept="image/*,video/*" capture="environment">
+<input id="pick" class="hidden" type="file" accept="image/*,video/*" multiple>
+<div class="thumbs" id="th"></div>
+<div class="mute" id="fm" aria-live="polite">Files stay on your device until you share them yourself.</div>
+<button class="main" id="go">Find department · विभाग खोजें</button>
+<div class="chips" id="ex"></div>
+</section>
+
+<div id="res" class="hidden">
+<section class="card" id="cat"></section>
+<div id="cards"></div>
+<section class="card">
+<h2>Share location · लोकेशन भेजें</h2>
+<p class="mute">Your location is only used in this page. Nothing is sent to any department until you send the message yourself.</p>
+<button class="main" id="loc">Use my current location</button>
+<div id="locout" class="mute" aria-live="polite"></div>
+<label for="lm" class="mute">Landmark or area (optional) · पता या लैंडमार्क</label>
+<input type="text" id="lm" maxlength="150" placeholder="e.g. near Treasure Island, Gate 2">
+<h2 style="margin-top:12px">Message to send · भेजने के लिए संदेश</h2>
+<div class="msg" id="draft"></div>
+<p class="mute" id="fnote"></p>
+<a class="btn main" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+<a class="btn" id="sms">SMS</a>
+<button id="cp">Copy</button><button id="sh" class="hidden">Share…</button>
+<span class="mute" id="cpm" aria-live="polite"></span>
+</section>
+<section class="card">
+<h2>No reply? · जवाब नहीं मिला?</h2>
+<p style="margin:0">Keep your complaint number. If nothing happens, call the CM Helpline <b>181</b> (7 AM–11 PM) or file at cmhelpline.mp.gov.in and quote it.</p>
+</section>
+</div>
+
+<p class="mute">Numbers last checked on 12 Dec 2026 from public listings and official pages. They can change, so call to confirm. Hours are in Indian time. This is not an official government app.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;kids.forEach(k=>e.append(k));return e};
+const A24={all:1},DAYS6={d:[1,2,3,4,5,6],f:630,t:1050},CMH={f:420,t:1380};
+const CONTACT={
+imc:{n:"Indore Municipal Corporation (IMC)",hi:"इंदौर नगर निगम",h:DAYS6,ht:"Office: Mon–Sat 10:30 AM–5:30 PM (unofficial listing; helpline may run longer)",
+ p:[["Toll-free helpline","1800-233-5522","18002335522"],["IMC helpline","0731-407 1717","07314071717"],["Control room","74404 46001","7440446001"]],
+ s:"File on the Indore 311 app with a photo and location for a trackable complaint number.",lk:["https://imcindore.mp.gov.in","IMC website (Indore 311 app link)"]},
+power:{n:"MPPKVVCL (West Discom, electricity)",hi:"बिजली कंपनी (पश्चिम क्षेत्र)",h:A24,ht:"24×7",p:[["Toll-free, 24×7","1912","1912"]],s:"For power cuts, sparking, hanging wires, transformers and meters."},
+cm:{n:"MP CM Helpline",hi:"सीएम हेल्पलाइन",h:CMH,ht:"Every day 7 AM–11 PM",p:[["Toll-free","181","181"]],s:"For any department. Quote your IMC complaint number.",lk:["https://cmhelpline.mp.gov.in","cmhelpline.mp.gov.in"]},
+amb:{n:"Ambulance and emergency",hi:"एम्बुलेंस / आपातकाल",h:A24,ht:"24×7",p:[["Ambulance","108","108"],["Emergency","112","112"]],s:"For injuries, serious dog bites or anything life-threatening."},
+h104:{n:"Health helpline 104",hi:"स्वास्थ्य हेल्पलाइन",h:null,ht:"Hours not published",p:[["Health helpline","104","104"]],s:"Listed on IMC’s website for health queries."}
+};
+const CATS={
+waste:{n:"Waste management",hi:"कचरा / सफाई",c:["imc","cm"],k:["garbage","kachra","kachre","kooda","kuda","waste","dustbin","dump","gandagi","gandgi","safai","sweeper","jhadu","badbu","smell","stink","litter","trash","कचरा","कचरे","कूड़ा","गंदगी","सफाई","बदबू","झाड़ू","डस्टबिन"]},
+water:{n:"Water and sewage",hi:"पानी / सीवर / नाली",c:["imc","cm"],k:["water","paani","pani","nal","tap","pipeline","pipe","leak","tanker","sewage","sewer","drain","naali","nali","gutter","manhole","borewell","tanki","narmada","पानी","नल","पाइप","लीक","नाली","सीवर","गटर","टैंकर","मैनहोल"]},
+lights:{n:"Streetlights and electricity",hi:"बिजली / स्ट्रीटलाइट",c:["power","imc","cm"],k:["bijli","bijlee","electricity","electric","power","transformer","voltage","meter","wire","taar","current","light","batti","lamp","streetlight","pole","khamba","khambe","andhera","andhere","blackout","बिजली","लाइट","बत्ती","अंधेरा","खंभा","खम्भा","तार","ट्रांसफार्मर","मीटर","करंट","स्ट्रीट"]},
+roads:{n:"Roads and infrastructure",hi:"सड़क / इंफ्रास्ट्रक्चर",c:["imc","cm"],k:["road","sadak","sadk","pothole","gaddha","gadda","gaddhe","footpath","speed breaker","divider","bridge","pul","dhool","asphalt","signal","सड़क","गड्ढा","गड्ढे","फुटपाथ","पुल","धूल","स्पीड ब्रेकर","डिवाइडर"]},
+build:{n:"Construction and encroachment",hi:"निर्माण / अतिक्रमण",c:["imc","cm"],k:["construction","encroach","atikraman","illegal","unauthorised","unauthorized","building","nirman","malba","debris","kabza","kabja","permission","thela","tapri","balcony","hoarding","demolition","अतिक्रमण","अवैध","निर्माण","मलबा","कब्जा","कब्ज़ा","ठेला","बिल्डिंग","होर्डिंग"]},
+health:{n:"Public health and safety",hi:"स्वास्थ्य / आवारा पशु / कीट",c:["imc","amb","h104","cm"],k:["mosquito","machhar","machchar","dengue","malaria","fogging","pest","cockroach","rat","chuha","keede","keeda","insect","stray","dog","kutta","kutte","cattle","cow","gai","gaay","awara","bull","saand","monkey","bandar","bite","rabies","bimari","suar","pig","मच्छर","डेंगू","फॉगिंग","कीड़े","चूहा","कुत्ता","कुत्ते","आवारा","गाय","सांड","बंदर","बीमारी","जानवर","सूअर"]}
+};
+const EX=["kal se bijli nahi hai gali me","सड़क पर बड़ा गड्ढा है","nal me ganda paani aa raha hai","kachra gaadi 3 din se nahi aayi","pados ne illegal construction kiya hai","awara kutte kaat rahe hain"];
+const STREET=/street|pole|khamb|खंभ|खम्भ|स्ट्रीट|(sadak|road|chauraha|gali|सड़क|चौराहा|गली).*(light|batti|लाइट|बत्ती)|(light|batti|लाइट|बत्ती).*(sadak|road|chauraha|gali|सड़क|चौराहा|गली)/i;
+function rx(k){return /[a-z]/.test(k)?new RegExp("\\b"+k.replace(/ /g,"\\s+")+(k.length<=5?"(?:s|es)?\\b":""),"i"):null}
+for(const c of Object.values(CATS))c.r=c.k.map(k=>[k,rx(k)]);
+function score(txt){const t=txt.toLowerCase(),o={};
+ for(const [id,c] of Object.entries(CATS)){let n=0;for(const [k,r] of c.r){if(r?r.test(t):t.includes(k))n++}o[id]=n}
+ return Object.entries(o).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])}
+/* hours, in Indian time */
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function now(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Kolkata",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:WD.indexOf(p.weekday),m:+p.hour*60+ +p.minute}}
+const f12=m=>{const h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");return((h+11)%12+1)+":"+mm+" "+(h<12?"AM":"PM")};
+function status(h){if(!h)return["unk","Hours not published"];if(h.all)return["open","Open 24×7"];
+ const {d,m}=now(),days=h.d||[0,1,2,3,4,5,6];
+ if(days.includes(d)&&m>=h.f&&m<h.t)return["open","Open now · closes "+f12(h.t)];
+ for(let i=0;i<8;i++){const dd=(d+i)%7;if(days.includes(dd)&&(i>0||m<h.f))return["closed","Closed now · opens "+(i==0?"today":i==1?"tomorrow":WD[dd])+" "+f12(h.f)]}
+ return["closed","Closed now"]}
+/* UI */
+let cur=null,loc=null,files=[];
+function card(id){const c=CONTACT[id],[cls,txt]=status(c.h),box=el("section","card");
+ box.append(el("h2","",c.n+" · "+c.hi));
+ const b=el("span","badge "+cls,txt);box.append(b,el("div","mute",c.ht),el("div","mute",c.s));
+ c.p.forEach(([l,show,tel])=>{const r=el("div","phone"),a=el("a","btn main","Call "+show);a.href="tel:"+tel;r.append(el("span","",l),a);box.append(r)});
+ if(c.lk){const a=el("a","mute",c.lk[1]);a.href=c.lk[0];a.target="_blank";a.rel="noopener";box.append(a)}
+ return box}
+function render(){
+ const cat=CATS[cur.id],txt=$("t").value.trim();
+ const ids=[...cat.c];
+ if(cur.id==="lights"&&STREET.test(txt.toLowerCase()))ids.unshift(ids.splice(ids.indexOf("imc"),1)[0]);
+ const box=$("cat");box.replaceChildren(el("h2","","Looks like: "+cat.n+" · "+cat.hi));
+ box.append(el("div","mute",cur.note));
+ const chips=el("div","chips");
+ Object.entries(CATS).forEach(([id,c])=>{const b=el("button","chip"+(id===cur.id?" on":""),c.n);b.onclick=()=>{cur={id,note:"You chose this category."};render()};chips.append(b)});
+ box.append(chips);
+ if(cur.id==="lights")box.append(el("div","mute",STREET.test(txt.toLowerCase())?"Street lights are handled by IMC, so IMC is listed first.":"Home power problems go to MPPKVVCL. For street lights on roads, use IMC."));
+ $("cards").replaceChildren(...ids.map(card));
+ $("res").classList.remove("hidden");draft()}
+function draft(){if(!cur)return;
+ const txt=$("t").value.trim(),lm=$("lm").value.trim(),m=loc?"https://maps.google.com/?q="+loc.lat+","+loc.lng:"";
+ const when=new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"});
+ const body=["Complaint · शिकायत: "+CATS[cur.id].n,txt,(lm||m)?"Location: "+[lm,m].filter(Boolean).join(" "):"Location: (not added)",...(files.length?["Attached: "+files.length+" photo/video (sent along with this message)"]:[]),"Time: "+when+" IST"].join("\n");
+ $("draft").textContent=body;const q=encodeURIComponent(body);
+ $("wa").href="https://wa.me/?text="+q;$("sms").href="sms:?&body="+q;
+ $("sh").classList.toggle("hidden",!navigator.share);$("sh").textContent=files.length?"Share with photos/video…":"Share…";
+ $("sh").onclick=()=>{const fl=files.map(x=>x.file);const d=fl.length&&navigator.canShare&&navigator.canShare({files:fl})?{text:body,files:fl}:{text:body};navigator.share(d).catch(()=>{})};
+ $("fnote").textContent=files.length?"WhatsApp and SMS links can’t attach files. On a phone, tap Share… to send the text with your photos and video together, or add them in the chat yourself. In the Indore 311 app you can upload them directly.":"";
+ $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(body);$("cpm").textContent="Copied"}catch(e){$("cpm").textContent="Press and hold the message to copy"}}}
+function find(){const txt=$("t").value.trim();if(txt.length<3){$("t").focus();return}
+ const s=score(txt);
+ if(!s.length){cur={id:"waste",note:"I couldn’t tell the problem type from these words. Please pick the right category below."};render();return}
+ const [top,second]=[s[0],s[1]];
+ cur={id:top[0],note:(second&&second[1]===top[1])?"Could be "+CATS[top[0]].n+" or "+CATS[second[0]].n+". Check the category below.":"Best match from your words. Change it below if wrong."};render()}
+$("go").onclick=find;$("lm").oninput=draft;$("t").oninput=()=>{if(cur)draft()};
+$("loc").onclick=()=>{const o=$("locout");
+ if(!navigator.geolocation){o.textContent="Location isn’t available here. Type a landmark below.";return}
+ o.textContent="Getting location…";
+ navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude.toFixed(6),lng:p.coords.longitude.toFixed(6)};
+  o.textContent="Location added (accuracy about "+Math.round(p.coords.accuracy)+" m). Check it on the map before sending.";
+  const a=el("a","",loc.lat+", "+loc.lng);a.href="https://maps.google.com/?q="+loc.lat+","+loc.lng;a.target="_blank";a.rel="noopener";o.append(" ",a);draft()},
+  ()=>{o.textContent="Couldn’t get your location (permission blocked, or this view doesn’t allow it). Open this page in your phone’s browser, or type a landmark below."},
+  {enableHighAccuracy:true,timeout:15000})};
+const MAXF=6,BIGVID=16*1024*1024;
+function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f),i=new Image();
+ i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+  c.toBlob(b=>{URL.revokeObjectURL(u);res(b?new File([b],"photo-"+Date.now()+".jpg",{type:"image/jpeg"}):f)},"image/jpeg",0.8)};
+ i.onerror=()=>{URL.revokeObjectURL(u);res(f)};i.src=u})}
+function showFiles(){$("th").replaceChildren(...files.map((x,i)=>{const fg=el("figure",""),m=el(x.vid?"video":"img");m.src=x.url;
+  if(x.vid){m.muted=true;m.preload="metadata";m.setAttribute("playsinline","")}else m.alt="Attached photo "+(i+1);
+  const rm=el("button","chip","Remove");rm.type="button";rm.onclick=()=>{URL.revokeObjectURL(x.url);files.splice(i,1);showFiles()};fg.append(m,rm);return fg}));
+ if(cur)draft()}
+async function addFiles(list){const fm=$("fm");fm.textContent="";let added=0;
+ for(const f of list){
+  if(files.length>=MAXF){fm.textContent="You can add up to "+MAXF+" files.";break}
+  const vid=f.type.startsWith("video/"),img=f.type.startsWith("image/");
+  if(!vid&&!img){fm.textContent="Only photos and videos can be added.";continue}
+  if(vid&&files.some(x=>x.vid)){fm.textContent="One video is enough. Remove the old one first.";continue}
+  const file=img?await shrink(f):f;
+  if(vid&&file.size>BIGVID)fm.textContent="This video is "+Math.round(file.size/1048576)+" MB. WhatsApp may not send files over about 16 MB, so a shorter clip is safer.";
+  files.push({file,vid,url:URL.createObjectURL(file)});added++}
+ if(added&&!fm.textContent)fm.textContent=added+" file(s) added. They stay on your device until you share them yourself.";
+ showFiles()}
+$("b1").onclick=()=>$("cam").click();$("b2").onclick=()=>$("pick").click();
+["cam","pick"].forEach(id=>$(id).onchange=e=>{addFiles([...e.target.files]);e.target.value=""});
+EX.forEach(x=>{const b=el("button","chip",x);b.onclick=()=>{$("t").value=x;find()};$("ex").append(b)});
+</script>
+</body>
+</html>
